@@ -45,14 +45,14 @@ IMPORTANT: For a full list of keyboard/mouse shortcuts, see [KEYBINDS.md](KEYBIN
 1. Clone the repository:
 
 ```console
-  -- git clone https://github.com/msakhraoui/niriDots.git
+  -- git clone https://github.com/msakhraoui/niri-dotfiles.git
 
 ```
 
 1. Change into the directory:
 
 ```console
-   cd niriDots
+   cd niri-dotfiles
 ```
 
 1. Run the install script:
@@ -64,7 +64,7 @@ IMPORTANT: For a full list of keyboard/mouse shortcuts, see [KEYBINDS.md](KEYBIN
 ## What's Inside
 
 ```text
-config/          -> Application configurations (Umbriel, Noctalia, Kitty, etc.)
+config/          -> Application configurations (niri, Noctalia, Kitty, etc.)
 pictures/        -> Wallpapers and showcase GIF
 install.sh       -> Automated installation script
 ```
