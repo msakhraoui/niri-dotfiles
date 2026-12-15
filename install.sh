@@ -9,9 +9,10 @@ NO_PLUGINS=0
 ASSUME_YES=0
 
 PACKAGES=(
+  niri xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
   kitty fastfetch grim slurp wl-clipboard brightnessctl
-  fuzzel fish git neovim thunar starship
-  noctalia-git umbriel-nightly
+  fuzzel fish git neovim starship
+  noctalia-git
 )
 
 PLUGINS=(
@@ -76,9 +77,9 @@ confirm() {
   [ "$ASSUME_YES" -eq 1 ] && return 0
   echo "This will:"
   if [ "$NO_PACKAGES" -eq 0 ]; then
-    echo "  - enable the third-party COPR lionheartp/Hyprland and the Terra repo"
+    echo "  - enable the third-party COPRs yalter/niri and lionheartp/Hyprland, and the Terra repo"
   fi
-  echo "  - replace your kitty, nvim, fuzzel, fastfetch, Thunar, umbriel and noctalia configs"
+  echo "  - replace your niri, kitty, nvim, fish, fuzzel, fastfetch, starship and noctalia configs"
   echo "  - keep backups in $BACKUP_DIR"
   read -rp "Continue? [y/N] " ans
   [[ "$ans" =~ ^[Yy]$ ]] || err "aborted"
@@ -87,6 +88,7 @@ confirm() {
 install_packages() {
   log "Enabling repos"
   sudo dnf install -y 'dnf-command(copr)'
+  sudo dnf copr enable -y yalter/niri
   sudo dnf copr enable -y lionheartp/Hyprland
   if ! rpm -q terra-release >/dev/null 2>&1; then
     sudo dnf install -y --nogpgcheck \
@@ -130,16 +132,19 @@ install_file() {
 }
 
 install_configs() {
-  install_dir config/umbriel "$HOME/.config/umbriel"
+  install_dir config/niri "$HOME/.config/niri"
   install_dir config/kitty "$HOME/.config/kitty"
   install_dir config/fastfetch "$HOME/.config/fastfetch"
   install_dir config/fish "$HOME/.config/fish"
   install_dir config/nvim "$HOME/.config/nvim"
   install_dir config/fuzzel "$HOME/.config/fuzzel"
-  install_dir config/Thunar "$HOME/.config/Thunar"
-  install_file config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml \
-    "$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml"
   install_file config/starship.toml "$HOME/.config/starship.toml"
+}
+
+validate_niri() {
+  command -v niri >/dev/null || return 0
+  niri validate -c "$HOME/.config/niri/config.kdl" >/dev/null 2>&1 ||
+    warn "niri config failed validation, run: niri validate"
 }
 
 install_noctalia() {
@@ -167,7 +172,7 @@ enable_plugins() {
   for p in "${PLUGINS[@]}"; do
     noctalia msg plugins enable "$p" || warn "failed: $p"
   done
-  noctalia msg wallpaper-set "$HOME/Pictures/Wallpapers/arms.jpg" ||
+  noctalia msg wallpaper-set "$HOME/Pictures/Wallpapers/2.png" ||
     warn "Noctalia not running, set the wallpaper manually"
 }
 
@@ -180,13 +185,14 @@ main() {
     install_packages
   fi
   install_configs
+  validate_niri
   install_noctalia
   install_wallpapers
   if [ "$NO_PLUGINS" -eq 0 ]; then
     enable_plugins
   fi
 
-  log "Done. Log out and back in."
+  log "Done. Log out and pick the Niri session at the login screen."
   if [ -d "$BACKUP_DIR" ]; then
     log "Backups: $BACKUP_DIR"
   fi
