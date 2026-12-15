@@ -1,0 +1,400 @@
+//welcome 
+config-notification {
+    disable-failed
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+screenshot-path "__HOME__/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+environment {
+    XDG_CURRENT_DESKTOP "niri"
+}
+
+// ─── Monitors ───
+output "eDP-1" {
+    mode "1920x1080@120.002"
+    scale 1
+    position x=0 y=0
+}
+output "HDMI-A-1" {
+    mode "1920x1080@100.000"
+    scale 1
+    position x=0 y=-1080
+}
+
+// input 
+input {
+    keyboard {
+        xkb {
+            layout "us,fr,ara"
+            options "grp:alt_shift_toggle"
+        }
+        numlock
+    }
+    touchpad {
+        tap
+        dwt
+    }
+    mouse {
+        accel-profile "flat"
+    }
+    warp-mouse-to-focus
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 3000
+}
+
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// Animations
+animations {
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=1100 epsilon=0.0001
+    }
+    overview-open-close {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+
+
+    window-open {
+        duration-ms 200
+        curve "cubic-bezier" 0.05 0.7 0.1 1
+
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float scale = niri_clamped_progress * 0.08 + 0.92;
+                coords_geo = vec3((coords_geo.xy - vec2(0.5)) / scale + vec2(0.5), 1.0);
+                vec3 coords_tex = niri_geo_to_tex * coords_geo;
+                vec4 color = texture2D(niri_tex, coords_tex.st);
+                return color * niri_clamped_progress;
+            }
+        "
+    }
+
+    
+    window-close {
+        duration-ms 150
+        curve "ease-out-quad"
+
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float scale = (1.0 - niri_clamped_progress) * 0.08 + 0.92;
+                coords_geo = vec3((coords_geo.xy - vec2(0.5)) / scale + vec2(0.5), 1.0);
+                vec3 coords_tex = niri_geo_to_tex * coords_geo;
+                vec4 color = texture2D(niri_tex, coords_tex.st);
+                return color * (1.0 - niri_clamped_progress);
+            }
+        "
+    }
+}
+
+// Layout 
+layout {
+    gaps 3
+    background-color "transparent"
+
+    border {
+        width 3
+        active-gradient from="#6e5620" to="#cceeff" angle=45 in="oklab"
+        inactive-color "#2a2a2a"
+        urgent-color "#8a3333"
+    }
+    focus-ring {
+        off
+    }
+}
+
+// Overview 
+layer-rule {
+    match namespace="^noctalia-wallpaper"
+    place-within-backdrop true
+}
+overview {
+    backdrop-color "#0A0A10"
+    workspace-shadow {
+        softness 30
+        spread 5
+        offset x=0 y=5
+        color "#0009"
+    }
+}
+
+// Blur
+blur {
+    passes 2
+    offset 3.0
+    noise 0.015
+    saturation 1.15
+}
+
+// Shell blur
+layer-rule {
+    match namespace="^(noctalia|quickshell)$"
+    place-within-backdrop true
+    background-effect {
+        blur true
+        xray true
+    }
+}
+layer-rule {
+    match namespace="^launcher$"
+    geometry-corner-radius 10   
+    background-effect {
+        blur true
+        xray true
+    }
+    shadow {
+        on
+        softness 30
+        spread 4
+        offset x=0 y=8
+        color "#0009"
+    }
+}
+window-rule {
+    match app-id="^kitty$"
+    background-effect {
+        blur true
+        xray true
+    }
+    draw-border-with-background false
+}
+
+// Window rules 
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+
+window-rule {
+    match is-floating=true
+    shadow {
+        on
+        softness 25
+        spread 3
+        offset x=0 y=6
+        color "#0008"
+    }
+}
+window-rule {
+    match app-id=r#"^org\.gnome\."#
+    draw-border-with-background false
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+window-rule {
+    match app-id=r#"^gnome-calculator$"#
+    match app-id=r#"^galculator$"#
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^org\.gnome\.Nautilus$"#
+    match app-id=r#"^pavucontrol$"#
+    match app-id=r#"^nm-connection-editor$"#
+    open-floating true
+}
+window-rule {
+    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id="zoom"
+    open-floating true
+}
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
+}
+
+// Alt-tab 
+recent-windows {
+    binds {
+        Alt+Tab         { next-window scope="output"; }
+        Alt+Shift+Tab   { previous-window scope="output"; }
+        Alt+grave       { next-window filter="app-id"; }
+        Alt+Shift+grave { previous-window filter="app-id"; }
+    }
+}
+
+// Autostart 
+spawn-at-startup "/bin/sh" "-c" "/usr/bin/noctalia"
+spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
+
+//  KEYBINDS
+binds {
+    // ─── apps
+    Mod+T repeat=false { spawn "kitty"; }
+    Alt+T repeat=false { spawn "kitty"; }
+    Mod+E { spawn "dolphin"; }
+    Mod+Space repeat=false { spawn-sh "pkill -x fuzzel || fuzzel"; }
+    Mod+Shift+B repeat=false { spawn "qbmarks"; }
+
+    // ─── Noctalia Shell 
+    Mod+Comma { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+N { spawn-sh "noctalia msg panel-toggle notifications"; }
+    Mod+Y { spawn-sh "noctalia msg panel-toggle wallpaper"; }
+    Mod+Alt+L { spawn-sh "gtklock -d"; }
+    Super+X { spawn-sh "noctalia msg panel-toggle session"; }
+    Mod+V { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+Shift+N { spawn-sh "noctalia msg panel-toggle notepad"; }
+
+    // ─── Media & Brightness 
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
+    XF86AudioMute allow-when-locked=true repeat=false { spawn-sh "noctalia msg volume-mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "noctalia msg mic-mute"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "noctalia msg media next"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "noctalia msg media previous"; }
+    XF86AudioPlay allow-when-locked=true repeat=false { spawn-sh "noctalia msg media toggle"; }
+    XF86AudioPause allow-when-locked=true repeat=false { spawn-sh "noctalia msg media toggle"; }
+    Ctrl+XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg media next"; }
+    Ctrl+XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg media previous"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
+
+    // ─── Screenshots 
+    Mod+Shift+S repeat=false { screenshot; }
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    // ─── Window Focus 
+    Mod+Q repeat=false { close-window; }
+    Mod+Left { focus-column-left; }
+    Mod+H { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+L { focus-column-right; }
+    Mod+Up { focus-window-up; }
+    Mod+J { focus-window-up; }
+    Mod+Down { focus-window-down; }
+    Mod+K { focus-window-down; }
+    Mod+Home { focus-column-first; }
+    Mod+End { focus-column-last; }
+
+    // ─── Window & Column Movement 
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+Up { move-window-up; }
+    Mod+Shift+K { move-window-up; }
+    Mod+Shift+Down { move-window-down; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+Ctrl+J { move-column-to-workspace-up; }
+    Mod+Shift+Ctrl+K { move-column-to-workspace-down; }
+    Mod+Shift+Ctrl+H { move-column-left; }
+    Mod+Shift+Ctrl+L { move-column-right; }
+
+    // ─── Monitor Focus 
+    Mod+Ctrl+Left { focus-monitor-left; }
+    Mod+Ctrl+H { focus-monitor-left; }
+    Mod+Ctrl+Right { focus-monitor-right; }
+    Mod+Ctrl+L { focus-monitor-right; }
+    Mod+Ctrl+Up { focus-monitor-up; }
+    Mod+Ctrl+J { focus-monitor-up; }
+    Mod+Ctrl+Down { focus-monitor-down; }
+    Mod+Ctrl+K { focus-monitor-down; }
+
+    // ─── Move window between screens 
+    Mod+Shift+Ctrl+Left { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+    Mod+Shift+Ctrl+Up { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+U { move-column-to-monitor-up; }
+    Mod+Shift+Ctrl+Down { move-column-to-monitor-down; }
+    Mod+Shift+Ctrl+I { move-column-to-monitor-down; }
+
+    // ─── Column & Layout Management 
+    Mod+Shift+V { toggle-window-floating; }
+    Mod+BracketLeft { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+B { consume-or-expel-window-right; }
+    Mod+Period { consume-or-expel-window-right; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R { set-column-width "50%"; }
+
+    // ─── Workspace Switching 
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+I { focus-workspace-down; }
+    Mod+U { focus-workspace-up; }
+    Mod+Shift+I { move-workspace-to-monitor-right; }
+    Mod+Shift+U { move-workspace-to-monitor-left; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+
+    // ─── Floating 
+    Mod+Shift+Space { toggle-window-floating; }
+    Mod+Ctrl+Space { switch-focus-between-floating-and-tiling; }
+
+    // ─── Overview & Toggles 
+    Mod+Tab repeat=false { toggle-overview; }
+    Mod+F repeat=false { maximize-column; }
+    Mod+Shift+F repeat=false { fullscreen-window; }
+    Mod+W { toggle-column-tabbed-display; }
+
+    // ─── Sizing / centering 
+    Mod+Ctrl+N repeat=false { center-visible-columns; }
+    Mod+C { center-column; }
+    Mod+Ctrl+C { center-visible-columns; }
+    Mod+Ctrl+F { expand-column-to-available-width; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // ─── Wheel column navigation 
+    Mod+WheelScrollLeft { focus-column-left; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp { focus-column-left; }
+    Mod+Ctrl+WheelScrollLeft { move-column-left; }
+    Mod+Ctrl+WheelScrollRight { move-column-right; }
+
+    // ─── Power / Exit / Escape 
+    Mod+Shift+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+}
+
+debug {
+    honor-xdg-activation-with-invalid-serial
+    // Force the AMD iGPU as the renderer (only if the test below says so):
+    // render-drm-device "/dev/dri/renderD128"
+}
