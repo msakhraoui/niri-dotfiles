@@ -184,7 +184,7 @@ window-rule {
 window-rule {
     geometry-corner-radius 10
     clip-to-geometry true
-
+  }
 window-rule {
     match is-floating=true
     shadow {
