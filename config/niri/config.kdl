@@ -285,6 +285,8 @@ binds {
     Mod+K { focus-window-down; }
     Mod+Home { focus-column-first; }
     Mod+End { focus-column-last; }
+        Mod+MouseBack      hotkey-overlay-title=" mouse Focus left monitor" { focus-column-left; }
+    Mod+MouseForward   hotkey-overlay-title="mouse Focus right monitor" { focus-column-right; }
 
     // ─── Window & Column Movement 
     Mod+Shift+Left { move-column-left; }
