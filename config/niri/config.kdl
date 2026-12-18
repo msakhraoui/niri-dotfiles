@@ -8,7 +8,7 @@ hotkey-overlay {
 }
 
 prefer-no-csd
-screenshot-path "__HOME__/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 environment {
     XDG_CURRENT_DESKTOP "niri"
@@ -242,7 +242,6 @@ binds {
     Alt+T repeat=false { spawn "kitty"; }
     Mod+E { spawn "dolphin"; }
     Mod+Space repeat=false { spawn-sh "pkill -x fuzzel || fuzzel"; }
-    Mod+Shift+B repeat=false { spawn "qbmarks"; }
 
     // ─── Noctalia Shell 
     Mod+Comma { spawn-sh "noctalia msg settings-toggle"; }
